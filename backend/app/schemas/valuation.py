@@ -35,8 +35,34 @@ class PriceValuation(BaseModel):
     condition_adjustment_applied: float = 0.0
 
 
+class PlatformRecommendation(BaseModel):
+    platform: str
+    fee_percent: float
+    estimated_fee: float
+    net_proceeds: float
+    best_for: str
+    url: str
+
+
+class GeneratedListing(BaseModel):
+    title: str
+    description: str
+    hashtags: list[str]
+
+
+class ListingRequest(BaseModel):
+    brand: str
+    category: str
+    condition: str
+    color: str
+    material: str
+    notable_features: list[str] = Field(default_factory=list)
+    mid_price: float | None = None
+
+
 class ValuationResponse(BaseModel):
     analysis: ClothingAnalysis
     user_inputs_reconciled: ReconciledInputs
     valuation: PriceValuation
     comparables: list[ComparableItem] = Field(default_factory=list)
+    platform_recommendations: list[PlatformRecommendation] = Field(default_factory=list)

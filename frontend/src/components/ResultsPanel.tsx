@@ -1,9 +1,16 @@
-import type { ValuationResponse } from '../types/valuation';
+import type { GeneratedListing, ValuationResponse } from '../types/valuation';
+import type { ListingStatus } from '../hooks/useValuation';
 import PriceGauge from './PriceGauge';
 import ComparableCard from './ComparableCard';
+import PlatformRecommendations from './PlatformRecommendations';
+import ListingDescription from './ListingDescription';
 
 interface Props {
   data: ValuationResponse;
+  listing: GeneratedListing | null;
+  listingStatus: ListingStatus;
+  listingError: string | null;
+  onGenerateListing: () => void;
 }
 
 const CONDITION_LABELS: Record<string, string> = {
@@ -22,8 +29,8 @@ const SOURCE_NOTE_LABELS: Record<string, string> = {
   user_provided: 'User provided',
 };
 
-export default function ResultsPanel({ data }: Props) {
-  const { analysis, user_inputs_reconciled, valuation, comparables } = data;
+export default function ResultsPanel({ data, listing, listingStatus, listingError, onGenerateListing }: Props) {
+  const { analysis, user_inputs_reconciled, valuation, comparables, platform_recommendations } = data;
 
   return (
     <div className="space-y-6">
@@ -56,6 +63,9 @@ export default function ResultsPanel({ data }: Props) {
         <PriceGauge valuation={valuation} />
       </div>
 
+      {/* Platform Recommendations */}
+      <PlatformRecommendations recommendations={platform_recommendations} />
+
       {/* Comparables split by price tier */}
       {comparables.length > 0 && (() => {
         const low = valuation.low_price;
@@ -67,16 +77,18 @@ export default function ResultsPanel({ data }: Props) {
         );
         const aboveEstimate = comparables.filter(c => high != null && c.price > high);
 
+        const MAX_PER_TIER = 10;
         const tiers: { label: string; items: typeof comparables; color: string }[] = [
-          { label: 'Below Estimate', items: belowEstimate, color: 'text-green-600' },
-          { label: 'Within Estimate', items: withinEstimate, color: 'text-blue-600' },
-          { label: 'Above Estimate', items: aboveEstimate, color: 'text-orange-600' },
+          { label: 'Below Estimate', items: belowEstimate.slice(0, MAX_PER_TIER), color: 'text-green-600' },
+          { label: 'Within Estimate', items: withinEstimate.slice(0, MAX_PER_TIER), color: 'text-blue-600' },
+          { label: 'Above Estimate', items: aboveEstimate.slice(0, MAX_PER_TIER), color: 'text-orange-600' },
         ];
+        const totalShown = tiers.reduce((sum, t) => sum + t.items.length, 0);
 
         return (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Comparable Listings ({comparables.length})
+              Comparable Listings ({totalShown})
             </h2>
             <div className="space-y-5">
               {tiers.map(tier => tier.items.length > 0 && (
@@ -95,6 +107,13 @@ export default function ResultsPanel({ data }: Props) {
           </div>
         );
       })()}
+      {/* Listing Description Generator */}
+      <ListingDescription
+        listing={listing}
+        listingStatus={listingStatus}
+        listingError={listingError}
+        onGenerate={onGenerateListing}
+      />
     </div>
   );
 }

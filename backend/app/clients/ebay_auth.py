@@ -10,7 +10,7 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-EBAY_AUTH_URL = "https://api.sandbox.ebay.com/identity/v1/oauth2/token"
+EBAY_AUTH_URL = "https://api.ebay.com/identity/v1/oauth2/token"
 EBAY_SCOPE = "https://api.ebay.com/oauth/api_scope"
 
 _cached_token: str | None = None

@@ -7,7 +7,7 @@ interface Props {
 }
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_SIZE = 5 * 1024 * 1024;
+const MAX_SIZE = 10 * 1024 * 1024;
 
 export default function ImageUpload({ onImageSelect, disabled }: Props) {
   const [preview, setPreview] = useState<string | null>(null);
@@ -83,7 +83,7 @@ export default function ImageUpload({ onImageSelect, disabled }: Props) {
           <p className="text-gray-600 font-medium">
             {isDragActive ? 'Drop your image here' : 'Drag & drop, click to browse, or paste an image'}
           </p>
-          <p className="text-sm text-gray-400">JPEG, PNG, or WebP up to 5MB</p>
+          <p className="text-sm text-gray-400">JPEG, PNG, or WebP up to 10MB</p>
         </div>
       )}
     </div>

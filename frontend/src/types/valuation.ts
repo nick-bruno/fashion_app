@@ -41,9 +41,35 @@ export interface ComparableItem {
   image_url: string;
 }
 
+export interface PlatformRecommendation {
+  platform: string;
+  fee_percent: number;
+  estimated_fee: number;
+  net_proceeds: number;
+  best_for: string;
+  url: string;
+}
+
+export interface GeneratedListing {
+  title: string;
+  description: string;
+  hashtags: string[];
+}
+
+export interface ListingRequest {
+  brand: string;
+  category: string;
+  condition: string;
+  color: string;
+  material: string;
+  notable_features: string[];
+  mid_price: number | null;
+}
+
 export interface ValuationResponse {
   analysis: ClothingAnalysis;
   user_inputs_reconciled: ReconciledInputs;
   valuation: PriceValuation;
   comparables: ComparableItem[];
+  platform_recommendations: PlatformRecommendation[];
 }

@@ -11,7 +11,7 @@ from app.schemas.valuation import ComparableItem
 
 logger = logging.getLogger(__name__)
 
-EBAY_SEARCH_URL = "https://api.sandbox.ebay.com/buy/browse/v1/item_summary/search"
+EBAY_SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 
 CATEGORY_MAP: dict[ClothingCategory, str] = {
     ClothingCategory.TOPS: "15687",

@@ -8,7 +8,7 @@ import { useValuation } from '../hooks/useValuation';
 export default function ValuationPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
 
-  const { result, status, error, submit, reset } = useValuation();
+  const { result, status, error, listing, listingStatus, listingError, submit, generateListing, reset } = useValuation();
 
   const isLoading = status === 'analyzing' || status === 'searching';
 
@@ -54,7 +54,15 @@ export default function ValuationPage() {
 
         {isLoading && <LoadingSpinner status={status} />}
         {error && <ErrorBanner message={error} onDismiss={reset} />}
-        {result && <ResultsPanel data={result} />}
+        {result && (
+          <ResultsPanel
+            data={result}
+            listing={listing}
+            listingStatus={listingStatus}
+            listingError={listingError}
+            onGenerateListing={generateListing}
+          />
+        )}
       </div>
     </div>
   );

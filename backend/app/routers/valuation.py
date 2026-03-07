@@ -5,10 +5,12 @@ from fastapi import APIRouter, File, Form, UploadFile
 from app.schemas.clothing import ClothingCategory, Condition
 
 logger = logging.getLogger(__name__)
-from app.schemas.valuation import ValuationResponse
+from app.schemas.valuation import GeneratedListing, ListingRequest, ValuationResponse
 from app.services.image_analysis import analyze_image
 from app.services.ebay_search import search_ebay
 from app.services.google_shopping import search_google_shopping
+from app.services.listing_generator import generate_listing
+from app.services.platform_recommender import compute_platform_recommendations
 from app.services.price_aggregator import aggregate_comparables
 from app.services.valuation_engine import compute_valuation, reconcile_inputs
 from app.utils.image_processing import validate_and_process_image
@@ -46,10 +48,25 @@ async def valuate_clothing(
         logger.info("Sample comparable url: %r", comparables[0].url)
 
     valuation = compute_valuation(comparables, reconciled.condition)
+    platform_recommendations = compute_platform_recommendations(valuation.mid_price)
 
     return ValuationResponse(
         analysis=analysis,
         user_inputs_reconciled=reconciled,
         valuation=valuation,
         comparables=comparables,
+        platform_recommendations=platform_recommendations,
+    )
+
+
+@router.post("/generate-listing", response_model=GeneratedListing)
+async def generate_listing_endpoint(request: ListingRequest):
+    return await generate_listing(
+        brand=request.brand,
+        category=request.category,
+        condition=request.condition,
+        color=request.color,
+        material=request.material,
+        notable_features=request.notable_features,
+        mid_price=request.mid_price,
     )

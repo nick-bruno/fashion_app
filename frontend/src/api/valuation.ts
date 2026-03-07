@@ -1,5 +1,5 @@
 import client from './client';
-import type { ValuationResponse } from '../types/valuation';
+import type { GeneratedListing, ListingRequest, ValuationResponse } from '../types/valuation';
 
 export async function postValuation(
   image: File,
@@ -14,5 +14,10 @@ export async function postValuation(
   if (condition) formData.append('condition', condition);
 
   const { data } = await client.post<ValuationResponse>('/valuate', formData);
+  return data;
+}
+
+export async function postGenerateListing(request: ListingRequest): Promise<GeneratedListing> {
+  const { data } = await client.post<GeneratedListing>('/generate-listing', request);
   return data;
 }
