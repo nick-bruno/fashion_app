@@ -66,10 +66,18 @@ export interface ListingRequest {
   mid_price: number | null;
 }
 
+export interface RetailLink {
+  url: string | null;
+  title: string | null;
+  snippet: string | null;
+  reason: string | null;
+}
+
 export interface ValuationResponse {
   analysis: ClothingAnalysis;
   user_inputs_reconciled: ReconciledInputs;
   valuation: PriceValuation;
   comparables: ComparableItem[];
   platform_recommendations: PlatformRecommendation[];
+  retail_link: RetailLink | null;
 }

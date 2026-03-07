@@ -11,6 +11,7 @@ from app.services.ebay_search import search_ebay
 from app.services.google_shopping import search_google_shopping
 from app.services.listing_generator import generate_listing
 from app.services.platform_recommender import compute_platform_recommendations
+from app.services.retail_search import search_retail_link
 from app.services.price_aggregator import aggregate_comparables
 from app.services.valuation_engine import compute_valuation, reconcile_inputs
 from app.utils.image_processing import validate_and_process_image
@@ -49,6 +50,11 @@ async def valuate_clothing(
 
     valuation = compute_valuation(comparables, reconciled.condition)
     platform_recommendations = compute_platform_recommendations(valuation.mid_price)
+    retail_link = await search_retail_link(
+        brand=reconciled.brand,
+        description_for_search=analysis.description_for_search,
+        brand_confidence=analysis.brand_confidence,
+    )
 
     return ValuationResponse(
         analysis=analysis,
@@ -56,6 +62,7 @@ async def valuate_clothing(
         valuation=valuation,
         comparables=comparables,
         platform_recommendations=platform_recommendations,
+        retail_link=retail_link,
     )
 
 

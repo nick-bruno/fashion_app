@@ -58,6 +58,30 @@ export default function ResultsPanel({ data, listing, listingStatus, listingErro
         </div>
       </div>
 
+      {/* Retail Listing */}
+      {data.retail_link && (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">Retail Listing</h2>
+          {data.retail_link.url ? (
+            <div className="space-y-2">
+              <a
+                href={data.retail_link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline font-medium text-sm"
+              >
+                {data.retail_link.title ?? 'View official listing'}
+              </a>
+              {data.retail_link.snippet && (
+                <p className="text-sm text-gray-500">{data.retail_link.snippet}</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">{data.retail_link.reason}</p>
+          )}
+        </div>
+      )}
+
       {/* Price Gauge */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
         <PriceGauge valuation={valuation} />

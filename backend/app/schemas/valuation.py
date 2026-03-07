@@ -60,9 +60,17 @@ class ListingRequest(BaseModel):
     mid_price: float | None = None
 
 
+class RetailLink(BaseModel):
+    url: str | None = None
+    title: str | None = None
+    snippet: str | None = None
+    reason: str | None = None  # populated when url is None
+
+
 class ValuationResponse(BaseModel):
     analysis: ClothingAnalysis
     user_inputs_reconciled: ReconciledInputs
     valuation: PriceValuation
     comparables: list[ComparableItem] = Field(default_factory=list)
     platform_recommendations: list[PlatformRecommendation] = Field(default_factory=list)
+    retail_link: RetailLink | None = None
