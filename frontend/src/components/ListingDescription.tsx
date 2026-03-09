@@ -21,88 +21,114 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+      style={{
+        background: copied ? '#DCFCE7' : '#F0EDE6',
+        border: 'none',
+        borderRadius: 6,
+        padding: '3px 10px',
+        fontSize: 11,
+        fontWeight: 600,
+        color: copied ? '#166534' : '#726F68',
+        cursor: 'pointer',
+        transition: 'all 0.15s ease',
+        letterSpacing: '0.03em',
+      }}
     >
-      {copied ? 'Copied!' : 'Copy'}
+      {copied ? '✓ Copied' : 'Copy'}
     </button>
   );
 }
 
 export default function ListingDescription({ listing, listingStatus, listingError, onGenerate }: Props) {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-      <div className="flex items-center justify-between mb-4">
+    <div className="card animate-fade-up" style={{ marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 12 }}>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Listing Description</h2>
-          <p className="text-sm text-gray-500">AI-generated copy ready to paste into any resale platform.</p>
+          <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1A1917', marginBottom: 4 }}>Listing Description</h2>
+          <p style={{ fontSize: 13, color: '#A09890' }}>AI-generated copy ready to paste into any resale platform.</p>
         </div>
         {listingStatus !== 'done' && (
           <button
             onClick={onGenerate}
             disabled={listingStatus === 'generating'}
-            className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="btn-primary"
+            style={{ flexShrink: 0, padding: '8px 18px' }}
           >
-            {listingStatus === 'generating' ? 'Generating...' : 'Generate'}
+            {listingStatus === 'generating' ? (
+              <>
+                <span style={{
+                  width: 12, height: 12, borderRadius: '50%',
+                  border: '2px solid rgba(255,255,255,0.35)',
+                  borderTopColor: '#fff',
+                  display: 'inline-block',
+                  animation: 'spin 0.7s linear infinite',
+                }} />
+                Writing…
+              </>
+            ) : 'Generate'}
           </button>
         )}
       </div>
 
       {listingStatus === 'idle' && (
-        <p className="text-sm text-gray-400 text-center py-6">
-          Click Generate to create a ready-to-post listing title, description, and hashtags.
-        </p>
+        <div style={{
+          textAlign: 'center', padding: '32px 0',
+          border: '1px dashed #D4D0C8', borderRadius: 12,
+        }}>
+          <p style={{ fontSize: 13, color: '#C5C2BA' }}>
+            Click Generate to create a title, description, and hashtags.
+          </p>
+        </div>
       )}
 
       {listingStatus === 'generating' && (
-        <div className="flex items-center justify-center gap-2 py-6 text-sm text-gray-500">
-          <svg className="animate-spin h-4 w-4 text-blue-600" viewBox="0 0 24 24" fill="none">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-          </svg>
-          Writing your listing...
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {[100, '75%', '90%', 32].map((w, i) => (
+            <div key={i} className="skeleton" style={{ height: i === 3 ? 32 : 14, width: w, borderRadius: 6 }} />
+          ))}
         </div>
       )}
 
       {listingStatus === 'error' && listingError && (
-        <p className="text-sm text-red-600 py-4">{listingError}</p>
+        <p style={{ fontSize: 13, color: '#DC2626', padding: '12px 0' }}>{listingError}</p>
       )}
 
       {listingStatus === 'done' && listing && (
-        <div className="space-y-4">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Title */}
-          <div className="rounded-xl bg-gray-50 border border-gray-100 p-4">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-xs uppercase text-gray-400 font-medium">Title</p>
+          <div style={{ background: '#F8F7F4', borderRadius: 12, padding: '14px 16px', border: '1px solid #E5E2DA' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="section-label">Title</span>
               <CopyButton text={listing.title} />
             </div>
-            <p className="text-gray-900 font-medium">{listing.title}</p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: '#1A1917', lineHeight: 1.4 }}>{listing.title}</p>
           </div>
 
           {/* Description */}
-          <div className="rounded-xl bg-gray-50 border border-gray-100 p-4">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-xs uppercase text-gray-400 font-medium">Description</p>
+          <div style={{ background: '#F8F7F4', borderRadius: 12, padding: '14px 16px', border: '1px solid #E5E2DA' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="section-label">Description</span>
               <CopyButton text={listing.description} />
             </div>
-            <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">{listing.description}</p>
+            <p style={{ fontSize: 13, color: '#3A3835', lineHeight: 1.65, whiteSpace: 'pre-line' }}>{listing.description}</p>
           </div>
 
           {/* Hashtags */}
-          <div className="rounded-xl bg-gray-50 border border-gray-100 p-4">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs uppercase text-gray-400 font-medium">Hashtags</p>
+          <div style={{ background: '#F8F7F4', borderRadius: 12, padding: '14px 16px', border: '1px solid #E5E2DA' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <span className="section-label">Hashtags</span>
               <CopyButton text={listing.hashtags.map(h => `#${h}`).join(' ')} />
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {listing.hashtags.map((tag, i) => (
-                <span key={i} className="inline-block rounded-full bg-blue-100 text-blue-700 text-xs px-2.5 py-0.5">
-                  #{tag}
-                </span>
+                <span key={i} className="pill pill-indigo">#{tag}</span>
               ))}
             </div>
           </div>
         </div>
       )}
+
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

@@ -9,61 +9,62 @@ function fmt(n: number | null): string {
   return `$${n.toFixed(0)}`;
 }
 
-const CONFIDENCE_COLORS: Record<string, string> = {
-  high: 'bg-green-100 text-green-800',
-  medium: 'bg-yellow-100 text-yellow-800',
-  low: 'bg-orange-100 text-orange-800',
-  very_low: 'bg-red-100 text-red-800',
+const CONFIDENCE_PILLS: Record<string, { label: string; cls: string }> = {
+  high:     { label: 'High Confidence',     cls: 'pill-green'  },
+  medium:   { label: 'Medium Confidence',   cls: 'pill-yellow' },
+  low:      { label: 'Low Confidence',      cls: 'pill-orange' },
+  very_low: { label: 'Very Low Confidence', cls: 'pill-red'    },
 };
 
 export default function PriceGauge({ valuation }: Props) {
   const { low_price, mid_price, high_price, confidence, confidence_reason, condition_adjustment_applied } = valuation;
+  const conf = CONFIDENCE_PILLS[confidence] ?? CONFIDENCE_PILLS.very_low;
 
   if (low_price === null && mid_price === null && high_price === null) {
     return (
-      <div className="text-center py-6 text-gray-500">
-        <p className="font-medium">No pricing data available</p>
-        <p className="text-sm mt-1">{confidence_reason}</p>
+      <div style={{ textAlign: 'center', padding: '24px 0', color: '#726F68' }}>
+        <p style={{ fontWeight: 500 }}>No pricing data available</p>
+        <p style={{ fontSize: 13, marginTop: 4 }}>{confidence_reason}</p>
       </div>
     );
   }
 
-  const colorClass = CONFIDENCE_COLORS[confidence] ?? CONFIDENCE_COLORS.very_low;
-
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-900">Estimated Value</h3>
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colorClass}`}>
-          {confidence.replace('_', ' ')} confidence
-        </span>
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1A1917' }}>Estimated Value</h2>
+        <span className={`pill ${conf.cls}`}>{conf.label}</span>
       </div>
 
-      {/* Price bar */}
-      <div className="relative pt-2 pb-6">
-        <div className="flex justify-between items-end mb-2">
-          <div className="text-center">
-            <p className="text-xs text-gray-500 uppercase">Low</p>
-            <p className="text-lg font-semibold text-gray-700">{fmt(low_price)}</p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 16 }}>
+        {[
+          { label: 'Low',  value: fmt(low_price),  size: 22, color: '#726F68', bold: false },
+          { label: 'Mid',  value: fmt(mid_price),  size: 40, color: '#2563EB', bold: true  },
+          { label: 'High', value: fmt(high_price), size: 22, color: '#726F68', bold: false },
+        ].map(({ label, value, size, color, bold }) => (
+          <div key={label} style={{ textAlign: 'center' }}>
+            <p className="section-label" style={{ marginBottom: 8 }}>{label}</p>
+            <p style={{ fontSize: size, fontWeight: bold ? 700 : 500, color, lineHeight: 1, letterSpacing: bold ? '-0.02em' : undefined }}>
+              {value}
+            </p>
           </div>
-          <div className="text-center">
-            <p className="text-xs text-gray-500 uppercase">Mid</p>
-            <p className="text-2xl font-bold text-blue-600">{fmt(mid_price)}</p>
-          </div>
-          <div className="text-center">
-            <p className="text-xs text-gray-500 uppercase">High</p>
-            <p className="text-lg font-semibold text-gray-700">{fmt(high_price)}</p>
-          </div>
-        </div>
-        <div className="h-3 rounded-full bg-gradient-to-r from-blue-200 via-blue-500 to-blue-200" />
+        ))}
       </div>
 
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500">
-        <p>{confidence_reason}</p>
+      <div style={{
+        height: 8, borderRadius: 999, marginBottom: 16,
+        background: 'linear-gradient(90deg, #BFDBFE 0%, #3B82F6 45%, #6366F1 100%)',
+        opacity: 0.8,
+      }} />
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+        <p style={{ fontSize: 12, color: '#A09890' }}>{confidence_reason}</p>
         {condition_adjustment_applied !== 0 && (
-          <p>
-            Condition adjustment: {condition_adjustment_applied > 0 ? '+' : ''}
-            {(condition_adjustment_applied * 100).toFixed(0)}%
+          <p style={{ fontSize: 12, color: '#A09890' }}>
+            Condition adjustment:{' '}
+            <span style={{ color: condition_adjustment_applied > 0 ? '#059669' : '#DC2626', fontWeight: 600 }}>
+              {condition_adjustment_applied > 0 ? '+' : ''}{(condition_adjustment_applied * 100).toFixed(0)}%
+            </span>
           </p>
         )}
       </div>
